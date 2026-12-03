@@ -163,13 +163,13 @@ const successRate =
     <h3>Check-in Image</h3>
 
     <img
-      src={`https://batch-entire-unify.ngrok-free.dev/${selectedImage}`}
-      alt="Checkin"
-      style={{
-        width: "300px",
-        borderRadius: "10px"
-      }}
-    />
+  src={`https://batch-entire-unify.ngrok-free.dev/${selectedImage}`}
+  alt="Checkin"
+  style={{
+    width: "300px",
+    borderRadius: "10px"
+  }}
+/>
   </div>
 )}
 
