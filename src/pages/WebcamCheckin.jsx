@@ -117,22 +117,32 @@ console.log(
           "capture.jpg"
         );
 
-        try {
+              try {
+
+          const token =
+            localStorage.getItem(
+              "access_token"
+            );
+
           const userId =
             localStorage.getItem(
               "user_id"
             );
+            console.log(
+              "CHECKIN USER_ID:",
+              userId
+            );
           const response =
             await api.post(
-  `/attendance/checkin?user_id=${userId}`,
-  formData,
-  {
-    headers: {
-      Authorization:
-        `Bearer ${token}`
-    }
-  }
-);
+              `/attendance/checkin?user_id=${userId}`,
+              formData,
+              {
+                headers: {
+                  Authorization:
+                    `Bearer ${token}`
+                }
+              }
+            );
 
           setMessage(
             response.data.message
@@ -145,6 +155,7 @@ console.log(
           setMessage(
             "Check-in failed"
           );
+
         }
 
       },
