@@ -118,12 +118,21 @@ console.log(
         );
 
         try {
-
+          const userId =
+            localStorage.getItem(
+              "user_id"
+            );
           const response =
             await api.post(
-              "/attendance/checkin?user_id=1&enrollment_id=1",
-              formData
-            );
+  `/attendance/checkin?user_id=${userId}`,
+  formData,
+  {
+    headers: {
+      Authorization:
+        `Bearer ${token}`
+    }
+  }
+);
 
           setMessage(
             response.data.message

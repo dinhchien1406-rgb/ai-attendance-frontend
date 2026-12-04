@@ -39,8 +39,13 @@ function Login() {
         );
 
       localStorage.setItem(
-        "access_token",
-        response.data.access_token
+      "user_id",
+      response.data.user_id
+      );
+
+      localStorage.setItem(
+        "full_name",
+        response.data.full_name
       );
 
       navigate("/dashboard");
