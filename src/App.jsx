@@ -1,23 +1,17 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  useLocation
-} from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 
-import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import WebcamCheckin from "./pages/WebcamCheckin";
-import Reports from "./pages/Reports";
-import Sidebar from "./components/Sidebar";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Sidebar from "./components/Sidebar";
+import Dashboard from "./pages/Dashboard";
+import FaceRegister from "./pages/FaceRegister";
+import History from "./pages/History";
+import Login from "./pages/Login";
+import Reports from "./pages/Reports";
+import WebcamCheckin from "./pages/WebcamCheckin";
 
 function AppContent() {
-
   const location = useLocation();
-
-  const showSidebar =
-    location.pathname !== "/";
+  const showSidebar = location.pathname !== "/";
 
   return (
     <>
@@ -25,25 +19,28 @@ function AppContent() {
 
       <div
         style={{
-          marginLeft:
-            showSidebar
-              ? "270px"
-              : "0",
-          padding: "20px"
+          marginLeft: showSidebar ? "250px" : "0",
+          padding: "20px",
+          minHeight: "100vh",
         }}
       >
         <Routes>
-
-          <Route
-            path="/"
-            element={<Login />}
-          />
+          <Route path="/" element={<Login />} />
 
           <Route
             path="/dashboard"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={["teacher", "admin"]}>
                 <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute allowedRoles={["teacher", "admin"]}>
+                <Reports />
               </ProtectedRoute>
             }
           />
@@ -58,14 +55,22 @@ function AppContent() {
           />
 
           <Route
-            path="/reports"
+            path="/face-register"
             element={
               <ProtectedRoute>
-                <Reports />
+                <FaceRegister />
               </ProtectedRoute>
             }
           />
 
+          <Route
+            path="/history"
+            element={
+              <ProtectedRoute>
+                <History />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </div>
     </>

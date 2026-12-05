@@ -1,264 +1,197 @@
 import { useEffect, useState } from "react";
-import api from "../services/api";
-
-
+import api, { API_BASE_URL } from "../services/api";
 
 function Dashboard() {
   const [summary, setSummary] = useState(null);
   const [recentCheckins, setRecentCheckins] = useState([]);
   const [selectedImage, setSelectedImage] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
+    const loadDashboard = async () => {
+      try {
+        const [summaryResponse, recentResponse] = await Promise.all([
+          api.get("/dashboard/summary"),
+          api.get("/dashboard/recent-checkins"),
+        ]);
+        setSummary(summaryResponse.data);
+        setRecentCheckins(recentResponse.data);
+        setError("");
+      } catch (err) {
+        setError(
+          err?.response?.data?.detail || "Không thể tải dữ liệu Dashboard"
+        );
+      }
+    };
 
-  loadDashboard();
+    loadDashboard();
+    const interval = setInterval(loadDashboard, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
-  const interval =
-    setInterval(
-      loadDashboard,
-      5000
-    );
-
-  return () =>
-    clearInterval(interval);
-
-}, []);
-
-  const loadDashboard = async () => {
-    try {
-      const summaryResponse =
-        await api.get("/dashboard/summary");
-
-      const recentResponse =
-        await api.get("/dashboard/recent-checkins");
-
-      setSummary(summaryResponse.data);
-      setRecentCheckins(recentResponse.data);
-    } catch (error) {
-      console.error(error);
-    }
-  };
+  if (error) {
+    return <div className="alert alert-danger m-4">{error}</div>;
+  }
 
   if (!summary) {
-    return <h2>Loading...</h2>;
+    return <h4 className="p-4">Đang tải dữ liệu...</h4>;
   }
-  const totalLogs =
-  summary.success_logs +
-  summary.failed_logs;
 
-const successRate =
-  totalLogs > 0
-    ? (
-        summary.success_logs /
-        totalLogs *
-        100
-      ).toFixed(1)
-    : 0;
+  const totalLogs = summary.success_logs + summary.failed_logs;
+  const successRate =
+    totalLogs > 0 ? ((summary.success_logs / totalLogs) * 100).toFixed(1) : 0;
+
+  const cards = [
+    { label: "Total Students", value: summary.total_students, bg: "#0d6efd" },
+    { label: "Total Classes", value: summary.total_classes, bg: "#198754" },
+    { label: "Attendance Today", value: summary.attendance_today, bg: "#6610f2" },
+    { label: "Success Logs", value: summary.success_logs, bg: "#20c997" },
+    { label: "Failed Logs", value: summary.failed_logs, bg: "#dc3545" },
+    { label: "Success Rate", value: `${successRate}%`, bg: "#fd7e14" },
+  ];
+
+  const statusBadgeColor = (status) => {
+    if (status === "success") return "#28a745";
+    if (status === "failed" || status === "no_face_detected") return "#dc3545";
+    if (status === "duplicate") return "#ffc107";
+    return "#6c757d";
+  };
 
   return (
-    <div
-      style={{
-        padding: "30px",
-        fontFamily: "Arial"
-      }}
-    >
-      <h1>AI Attendance Dashboard</h1>
+    <div style={{ padding: "24px" }}>
+      <h1 className="mb-4">AI Attendance Dashboard</h1>
 
-     <div
-  style={{
-    display: "flex",
-    gap: "20px",
-    flexWrap: "wrap",
-    marginTop: "20px",
-    marginBottom: "30px"
-  }}
->
-
-  <div
-    style={{
-      backgroundColor: "#0d6efd",
-      color: "white",
-      padding: "20px",
-      borderRadius: "12px",
-      minWidth: "180px"
-    }}
-  >
-    <h4>Total Students</h4>
-    <h1>{summary.total_students}</h1>
-  </div>
-
-  <div
-    style={{
-      backgroundColor: "#198754",
-      color: "white",
-      padding: "20px",
-      borderRadius: "12px",
-      minWidth: "180px"
-    }}
-  >
-    <h4>Total Classes</h4>
-    <h1>{summary.total_classes}</h1>
-  </div>
-
-  <div
-    style={{
-      backgroundColor: "#6610f2",
-      color: "white",
-      padding: "20px",
-      borderRadius: "12px",
-      minWidth: "180px"
-    }}
-  >
-    <h4>Attendance Today</h4>
-    <h1>{summary.attendance_today}</h1>
-  </div>
-
-  <div
-    style={{
-      backgroundColor: "#20c997",
-      color: "white",
-      padding: "20px",
-      borderRadius: "12px",
-      minWidth: "180px"
-    }}
-  >
-    <h4>Success Logs</h4>
-    <h1>{summary.success_logs}</h1>
-  </div>
-
-  <div
-    style={{
-      backgroundColor: "#dc3545",
-      color: "white",
-      padding: "20px",
-      borderRadius: "12px",
-      minWidth: "180px"
-    }}
-  >
-    <h4>Failed Logs</h4>
-    <h1>{summary.failed_logs}</h1>
-  </div>
-  <div
-  style={{
-    backgroundColor: "#fd7e14",
-    color: "white",
-    padding: "20px",
-    borderRadius: "12px",
-    minWidth: "180px"
-  }}
->
-  <h4>Success Rate</h4>
-  <h1>{successRate}%</h1>
-    </div>
-
-</div>
-
-
-      <h2>Recent Check-ins</h2>
-      {selectedImage && (
-  <div
-    style={{
-      marginBottom: "20px"
-    }}
-  >
-    <h3>Check-in Image</h3>
-
-    <img
-  src={`https://batch-entire-unify.ngrok-free.dev/${selectedImage}`}
-  alt="Checkin"
-  style={{
-    width: "300px",
-    borderRadius: "10px"
-  }}
-/>
-  </div>
-)}
-
-      <table
+      <div
         style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            backgroundColor: "white"
-        }}
-    >
-        <thead>
-          <tr>
-            <th style={{padding:"10px", background:"#f1f3f5"}}>
-            ID
-            </th>
-            <th style={{padding:"10px", background:"#f1f3f5"}}>
-            User ID
-            </th>
-            <th style={{padding:"10px", background:"#f1f3f5"}}>
-            Status
-            </th>
-            <th style={{padding:"10px", background:"#f1f3f5"}}>
-            Distance
-            </th>
-            <th style={{padding:"10px", background:"#f1f3f5"}}>
-            Time
-            </th>
-            <th style={{padding:"10px", background:"#f1f3f5"}}>
-            Image
-            </th>
-          </tr>
-        </thead>
-
-        <tbody>
-  {recentCheckins.map((log) => (
-    <tr key={log.id}>
-      <td>{log.id}</td>
-
-      <td>{log.user_id}</td>
-
-      <td>
-        <span
-          style={{
-            padding: "6px 12px",
-            borderRadius: "8px",
-            color: "white",
-            fontWeight: "bold",
-            backgroundColor:
-              log.status === "success"
-                ? "#28a745"
-                : log.status === "failed"
-                ? "#dc3545"
-                : log.status === "duplicate"
-                ? "#ffc107"
-                : "#6c757d"
-          }}
-        >
-          {log.status}
-        </span>
-      </td>
-
-      <td
-        style={{
-          fontWeight: "bold",
-          color:
-            log.distance <= 0.3
-              ? "green"
-              : log.distance <= 0.5
-              ? "orange"
-              : "red"
+          display: "flex",
+          gap: "16px",
+          flexWrap: "wrap",
+          marginBottom: "28px",
         }}
       >
-        {Number(log.distance).toFixed(3)}
-      </td>
+        {cards.map((card) => (
+          <div
+            key={card.label}
+            style={{
+              backgroundColor: card.bg,
+              color: "white",
+              padding: "18px 22px",
+              borderRadius: "12px",
+              minWidth: "175px",
+              flex: "1 1 175px",
+            }}
+          >
+            <div style={{ fontSize: "14px", opacity: 0.9 }}>{card.label}</div>
+            <div style={{ fontSize: "32px", fontWeight: "700" }}>
+              {card.value}
+            </div>
+          </div>
+        ))}
+      </div>
 
-      <td>{log.checkin_time}</td>
-      <td>
-  <button
-    onClick={() =>
-      setSelectedImage(log.image_path)
-    }
-  >
-    View
-  </button>
-</td>
-    </tr>
-  ))}
-        </tbody>
-      </table>
+      <h3 className="mb-3">Recent Check-ins</h3>
+
+      {selectedImage && (
+        <div
+          className="card p-3 mb-3"
+          style={{ maxWidth: "360px", backgroundColor: "white" }}
+        >
+          <div className="d-flex justify-content-between align-items-center mb-2">
+            <strong>Ảnh Check-in</strong>
+            <button
+              className="btn btn-sm btn-outline-secondary"
+              onClick={() => setSelectedImage(null)}
+            >
+              Đóng
+            </button>
+          </div>
+          <img
+            src={`${API_BASE_URL}/${selectedImage}`}
+            alt="Checkin"
+            style={{ width: "100%", borderRadius: "8px" }}
+          />
+        </div>
+      )}
+
+      <div className="table-responsive bg-white rounded shadow-sm">
+        <table className="table table-hover align-middle mb-0">
+          <thead className="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Sinh viên</th>
+              <th>Status</th>
+              <th>Distance</th>
+              <th>Time</th>
+              <th>Image</th>
+            </tr>
+          </thead>
+          <tbody>
+            {recentCheckins.map((log) => (
+              <tr key={log.id}>
+                <td>{log.id}</td>
+                <td>
+                  {log.full_name ? (
+                    <>
+                      <strong>{log.full_name}</strong>
+                      {log.student_code && (
+                        <span className="text-muted ms-1">
+                          ({log.student_code})
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    `User #${log.user_id}`
+                  )}
+                </td>
+                <td>
+                  <span
+                    style={{
+                      padding: "4px 10px",
+                      borderRadius: "6px",
+                      color: log.status === "duplicate" ? "#212529" : "white",
+                      fontWeight: "600",
+                      fontSize: "13px",
+                      backgroundColor: statusBadgeColor(log.status),
+                    }}
+                  >
+                    {log.status}
+                  </span>
+                </td>
+                <td
+                  style={{
+                    fontWeight: "600",
+                    color:
+                      log.distance === null || log.distance === undefined
+                        ? "#6c757d"
+                        : log.distance <= 0.3
+                        ? "green"
+                        : log.distance <= 0.4
+                        ? "orange"
+                        : "red",
+                  }}
+                >
+                  {log.distance !== null && log.distance !== undefined
+                    ? Number(log.distance).toFixed(3)
+                    : "N/A"}
+                </td>
+                <td>{log.checkin_time}</td>
+                <td>
+                  {log.image_path ? (
+                    <button
+                      className="btn btn-sm btn-outline-primary"
+                      onClick={() => setSelectedImage(log.image_path)}
+                    >
+                      View
+                    </button>
+                  ) : (
+                    <span className="text-muted">—</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
